@@ -1,0 +1,489 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   Fortify design tokens
+
+   Three themes share one structural language: hairline borders, soft
+   elevation, generous spacing and one accent used sparingly.
+
+   - noir   : true monochrome, near-black. The default.
+   - ember  : the original teal -> violet identity.
+   - paper  : warm light theme for daytime.
+
+   Theme is selected with `html[data-theme="..."]`, so switching is a single
+   attribute change (no re-render, no flash).
+   ========================================================================== */
+
+@layer base {
+  :root,
+  [data-theme='noir'] {
+    color-scheme: dark;
+
+    --background: 240 6% 4%;
+    --foreground: 240 6% 96%;
+
+    --card: 240 5% 7%;
+    --card-foreground: 240 6% 96%;
+    --popover: 240 5% 6%;
+    --popover-foreground: 240 6% 96%;
+
+    --primary: 0 0% 100%;
+    --primary-foreground: 240 6% 4%;
+
+    --secondary: 240 5% 13%;
+    --secondary-foreground: 240 6% 94%;
+
+    --muted: 240 5% 12%;
+    --muted-foreground: 240 5% 60%;
+
+    --accent: 240 6% 92%;
+    --accent-foreground: 240 6% 6%;
+
+    --destructive: 0 66% 56%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 240 6% 15%;
+    --input: 240 6% 18%;
+    --ring: 0 0% 100%;
+
+    --surface-alpha: 0.72;
+    --hairline: 240 6% 100%;
+    --hairline-alpha: 0.08;
+    --hairline-strong-alpha: 0.16;
+    --glow: 0 0% 100%;
+    --glow-alpha: 0.05;
+    --shadow-color: 240 40% 1%;
+    --shadow-alpha: 0.75;
+    --radius: 18px;
+  }
+
+  [data-theme='ember'] {
+    color-scheme: dark;
+
+    --background: 225 47% 7%;
+    --foreground: 220 42% 96%;
+
+    --card: 224 40% 11%;
+    --card-foreground: 220 42% 96%;
+    --popover: 224 44% 9%;
+    --popover-foreground: 220 42% 96%;
+
+    --primary: 172 62% 42%;
+    --primary-foreground: 200 60% 6%;
+
+    --secondary: 222 32% 17%;
+    --secondary-foreground: 220 42% 94%;
+
+    --muted: 222 30% 16%;
+    --muted-foreground: 220 18% 66%;
+
+    --accent: 258 80% 66%;
+    --accent-foreground: 260 60% 8%;
+
+    --destructive: 0 72% 58%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 222 28% 20%;
+    --input: 222 28% 22%;
+    --ring: 172 62% 46%;
+
+    --surface-alpha: 0.7;
+    --hairline: 220 30% 100%;
+    --hairline-alpha: 0.08;
+    --hairline-strong-alpha: 0.16;
+    --glow: 172 62% 48%;
+    --glow-alpha: 0.16;
+    --shadow-color: 225 60% 3%;
+    --shadow-alpha: 0.8;
+    --radius: 18px;
+  }
+
+  [data-theme='paper'] {
+    color-scheme: light;
+
+    --background: 40 24% 97%;
+    --foreground: 240 8% 8%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 240 8% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 8% 8%;
+
+    --primary: 240 8% 10%;
+    --primary-foreground: 40 24% 97%;
+
+    --secondary: 40 16% 92%;
+    --secondary-foreground: 240 8% 14%;
+
+    --muted: 40 16% 93%;
+    --muted-foreground: 240 6% 40%;
+
+    --accent: 258 62% 52%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 68% 48%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 240 8% 88%;
+    --input: 240 8% 86%;
+    --ring: 240 8% 20%;
+
+    --surface-alpha: 0.82;
+    --hairline: 240 8% 0%;
+    --hairline-alpha: 0.07;
+    --hairline-strong-alpha: 0.14;
+    --glow: 258 62% 52%;
+    --glow-alpha: 0.06;
+    --shadow-color: 240 20% 40%;
+    --shadow-alpha: 0.14;
+    --radius: 18px;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    text-rendering: optimizeLegibility;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition:
+      background-color 420ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  ::selection {
+    background: hsl(var(--foreground) / 0.18);
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring/70 ring-offset-2 ring-offset-background;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.22);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.42);
+    background-clip: content-box;
+  }
+}
+
+@layer components {
+  /* --- surfaces ---------------------------------------------------------- */
+
+  .surface {
+    @apply rounded-[var(--radius)] border bg-card;
+    border-color: hsl(var(--hairline) / var(--hairline-alpha));
+    background-color: hsl(var(--card) / var(--surface-alpha));
+    backdrop-filter: blur(20px) saturate(120%);
+    box-shadow:
+      inset 0 1px 0 0 hsl(var(--hairline) / 0.05),
+      0 1px 2px 0 hsl(var(--shadow-color) / calc(var(--shadow-alpha) * 0.4)),
+      0 24px 48px -32px hsl(var(--shadow-color) / var(--shadow-alpha));
+  }
+
+  .surface-raised {
+    @apply rounded-[var(--radius)] border bg-card;
+    border-color: hsl(var(--hairline) / var(--hairline-strong-alpha));
+    box-shadow:
+      inset 0 1px 0 0 hsl(var(--hairline) / 0.06),
+      0 2px 4px 0 hsl(var(--shadow-color) / calc(var(--shadow-alpha) * 0.35)),
+      0 32px 64px -28px hsl(var(--shadow-color) / var(--shadow-alpha));
+  }
+
+  .surface-flat {
+    @apply rounded-xl border bg-background/40;
+    border-color: hsl(var(--hairline) / var(--hairline-alpha));
+  }
+
+  .hairline {
+    border-color: hsl(var(--hairline) / var(--hairline-alpha));
+  }
+
+  /* --- accents ----------------------------------------------------------- */
+
+  .gradient-text {
+    background: linear-gradient(120deg, hsl(var(--foreground)), hsl(var(--foreground) / 0.62));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  [data-theme='ember'] .gradient-text {
+    background: linear-gradient(120deg, hsl(172 62% 48%), hsl(258 80% 68%));
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  .gradient-surface {
+    background-color: hsl(var(--card) / var(--surface-alpha));
+    background-image:
+      radial-gradient(120% 120% at 0% 0%, hsl(var(--glow) / var(--glow-alpha)), transparent 58%),
+      radial-gradient(120% 120% at 100% 0%, hsl(var(--glow) / calc(var(--glow-alpha) * 0.6)), transparent 58%);
+  }
+
+  [data-theme='ember'] .gradient-surface {
+    background-image:
+      radial-gradient(120% 120% at 0% 0%, hsl(172 62% 42% / 0.22), transparent 55%),
+      radial-gradient(120% 120% at 100% 0%, hsl(258 80% 62% / 0.22), transparent 55%);
+  }
+
+  .gradient-border {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .gradient-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      120deg,
+      hsl(var(--foreground) / 0.55),
+      hsl(var(--foreground) / 0.08) 45%,
+      hsl(var(--foreground) / 0.4)
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .stat-number {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  /* --- full screen veils ------------------------------------------------- */
+
+  .veil-bg {
+    background-color: hsl(var(--background));
+    background-image:
+      radial-gradient(120% 90% at 50% -10%, hsl(var(--glow) / 0.1), transparent 60%),
+      radial-gradient(100% 80% at 50% 110%, hsl(var(--glow) / 0.07), transparent 60%);
+  }
+
+  .veil-bg-teal {
+    background-color: hsl(var(--background));
+    background-image:
+      radial-gradient(120% 90% at 20% 0%, hsl(var(--glow) / 0.12), transparent 55%),
+      radial-gradient(100% 80% at 80% 100%, hsl(var(--glow) / 0.08), transparent 55%);
+  }
+
+  /* --- heatmap ----------------------------------------------------------- */
+
+  .heatmap-cell {
+    @apply rounded-[3px];
+    transition:
+      transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .heatmap-cell:hover {
+    transform: scale(1.35);
+    box-shadow: 0 0 0 1px hsl(var(--foreground) / 0.4);
+  }
+
+  .heatmap-clean {
+    background-color: hsl(var(--foreground) / 0.82);
+  }
+
+  [data-theme='ember'] .heatmap-clean {
+    background-color: hsl(172 62% 48% / 0.75);
+  }
+
+  .heatmap-relapse {
+    background-color: hsl(var(--destructive) / 0.55);
+  }
+
+  .heatmap-empty {
+    background-color: hsl(var(--muted-foreground) / 0.12);
+  }
+
+  /* --- skeleton ---------------------------------------------------------- */
+
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background: hsl(var(--muted) / 0.7);
+  }
+
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      hsl(var(--foreground) / 0.06),
+      transparent
+    );
+    animation: shimmer 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+
+  /* --- code / addresses -------------------------------------------------- */
+
+  .mono-address {
+    font-family: 'JetBrains Mono', 'Cascadia Code', 'SF Mono', Consolas, monospace;
+    font-size: 0.8125rem;
+    letter-spacing: 0.01em;
+    word-break: break-all;
+  }
+}
+
+@keyframes heatmap-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes celebrate-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.86) translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* ==========================================================================
+   View transitions - used for theme changes and route changes.
+   Chromium supports the API natively, so this is a real, hardware-composited
+   cross-fade rather than a JS animation.
+   ========================================================================== */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  animation-name: vt-fade-out;
+}
+
+::view-transition-new(root) {
+  animation-name: vt-fade-in;
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Circular reveal used when the theme is toggled from a specific point. */
+html[data-theme-transition='reveal']::view-transition-new(root) {
+  animation: vt-reveal 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[data-theme-transition='reveal']::view-transition-old(root) {
+  animation: vt-fade-out 300ms ease forwards;
+}
+
+@keyframes vt-reveal {
+  from {
+    clip-path: circle(0px at var(--reveal-x, 50%) var(--reveal-y, 50%));
+  }
+  to {
+    clip-path: circle(var(--reveal-radius, 150%) at var(--reveal-x, 50%) var(--reveal-y, 50%));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}

@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-electron/
+release/
+.cache/
+coverage/
+*.tsbuildinfo
+
+# Logs and diagnostics
+*.log
+*.db
+*.db-shm
+*.db-wal
+
+# Local environment
+.env
+.env.*
+!.env.example
+*.local
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Session export kept outside the repo
+fortify-desktop-app-build.json
