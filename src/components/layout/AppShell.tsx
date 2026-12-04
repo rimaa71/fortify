@@ -19,6 +19,7 @@ const StatsPage = lazy(() => import('../../pages/Stats').then((module) => ({ def
 const SettingsPage = lazy(() =>
   import('../../pages/Settings').then((module) => ({ default: module.SettingsPage })),
 );
+const DonatePage = lazy(() => import('../../pages/Donate').then((module) => ({ default: module.DonatePage })));
 
 const MOBILE_NAV: { route: Route; label: string; icon: typeof Home }[] = [
   { route: 'home', label: 'Home', icon: Home },
@@ -116,6 +117,7 @@ export function AppShell() {
                 {route === 'learn' ? <LearnPage /> : null}
                 {route === 'stats' ? <StatsPage /> : null}
                 {route === 'settings' ? <SettingsPage /> : null}
+                {route === 'donate' ? <DonatePage /> : null}
               </Suspense>
             </motion.div>
           </AnimatePresence>

@@ -5,6 +5,7 @@ import {
   CalendarCheck,
   CheckCircle2,
   ChevronRight,
+  Copy,
   Flame,
   Heart,
   ListChecks,
@@ -19,6 +20,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import { Button } from '../components/ui/button';
 import { Badge, Progress, Skeleton } from '../components/ui/misc';
 import { CalendarHeatmap } from '../features/streak/CalendarHeatmap';
+import { QuickJournal } from '../features/journal/QuickJournal';
 import { RelapseDialog } from '../features/streak/RelapseDialog';
 import { ReflectionScreen } from '../features/streak/ReflectionScreen';
 import { MilestoneCelebration } from '../features/streak/MilestoneCelebration';
@@ -33,7 +35,7 @@ import {
   useStreak,
   useUpdateSettings,
 } from '../hooks/queries';
-import { useAppStore } from '../store/app.store';
+import { useAppStore, toast } from '../store/app.store';
 import { URGE_QUOTES } from '@shared/copy';
 import { iconFor } from '../lib/icons';
 
@@ -179,6 +181,18 @@ export function HomePage() {
               <Button variant="secondary" onClick={() => openUrge()}>
                 <Sparkles className="h-4 w-4" />
                 I am having an urge
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  void navigator.clipboard.writeText(
+                    `${activeDays} days clean · best ${streak?.bestDays ?? 0} days · ${streak?.relapseCount ?? 0} resets`,
+                  );
+                  toast.success('Progress copied', 'Share it with someone you trust.');
+                }}
+              >
+                <Copy className="h-4 w-4" />
+                Copy progress
               </Button>
             </div>
             <p className="mt-3 text-xs text-muted-foreground/80">
@@ -341,6 +355,8 @@ export function HomePage() {
           </blockquote>
         </CardContent>
       </Card>
+
+      <QuickJournal />
 
       {mode === 'teen' && settings?.parentalAccountability ? (
         <Card className="border-foreground/20 bg-secondary/40">

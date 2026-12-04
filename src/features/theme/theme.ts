@@ -14,8 +14,8 @@ export const THEMES: ThemeDefinition[] = [
   {
     id: 'noir',
     name: 'Noir',
-    description: 'True monochrome. Near-black canvas, soft white type.',
-    swatch: { base: '#08080a', surface: '#141418', accent: '#f5f5f7' },
+    description: 'Deep monochrome with soft ambient light. The default.',
+    swatch: { base: '#09090c', surface: '#15151a', accent: '#f5f5f7' },
   },
   {
     id: 'ember',

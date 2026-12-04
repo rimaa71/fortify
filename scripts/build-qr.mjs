@@ -1,11 +1,12 @@
 /**
- * Renders the donation QR code at build time so the app never needs a QR
+ * Renders the donation QR codes at build time so the app never needs a QR
  * library at runtime and never makes a network request.
  *
- * The code is rendered dark-on-white because phone cameras are unreliable at
- * reading inverted codes.
+ * One code per receiving address: EVM chains share one address, Tron has its
+ * own, and Bitcoin has its own. Codes are dark-on-white because phone cameras
+ * are unreliable at reading inverted codes.
  */
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import QRCode from 'qrcode';
@@ -14,24 +15,21 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = path.join(root, 'src', 'assets');
 mkdirSync(outDir, { recursive: true });
 
-const { DONATION } = await import('../electron/shared/donate.ts').catch(async () => {
-  // Node cannot import TS directly - fall back to a tiny inline read.
-  const fs = await import('node:fs');
-  const source = fs.readFileSync(path.join(root, 'electron', 'shared', 'donate.ts'), 'utf8');
-  const match = source.match(/address:\s*'([^']+)'/);
-  return { DONATION: { address: match?.[1] ?? '' } };
-});
+const addresses = JSON.parse(
+  readFileSync(path.join(root, 'electron', 'shared', 'donate.addresses.json'), 'utf8'),
+);
 
-if (!DONATION.address) {
-  console.error('[fortify] could not read the donation address');
-  process.exit(1);
+for (const [id, address] of Object.entries(addresses)) {
+  if (!address) {
+    console.error(`[fortify] missing donation address for ${id}`);
+    process.exit(1);
+  }
+  const file = path.join(outDir, `donate-${id}-qr.png`);
+  await QRCode.toFile(file, address, {
+    errorCorrectionLevel: 'M',
+    margin: 1,
+    width: 512,
+    color: { dark: '#0a0a0a', light: '#ffffff' },
+  });
+  console.log(`[fortify] QR written: ${path.relative(root, file)}`);
 }
-
-await QRCode.toFile(path.join(outDir, 'donate-qr.png'), DONATION.address, {
-  errorCorrectionLevel: 'M',
-  margin: 1,
-  width: 512,
-  color: { dark: '#0a0a0a', light: '#ffffff' },
-});
-
-console.log(`[fortify] donation QR written for ${DONATION.address}`);

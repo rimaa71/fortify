@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { AppMode, ThemeSetting } from '@shared/types';
 
-export type Route = 'home' | 'journal' | 'urges' | 'learn' | 'stats' | 'settings';
+export type Route = 'home' | 'journal' | 'urges' | 'learn' | 'stats' | 'settings' | 'donate';
 
 export interface ToastMessage {
   id: string;

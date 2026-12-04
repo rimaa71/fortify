@@ -1,38 +1,143 @@
 /**
  * Donation configuration.
  *
- * Fortify never sends anything anywhere, and it never asks for a wallet
- * connection. The only thing that exists here is a public address to copy.
+ * Fortify never sends anything anywhere, never connects to a wallet and never
+ * asks for a seed phrase. The only things that exist here are public addresses
+ * the user can copy or scan. The addresses are kept in a plain JSON file so the
+ * QR build script and the app always read exactly the same values.
  */
+import addresses from './donate.addresses.json';
+
+export interface DonationNetwork {
+  id: string;
+  /** Full network name, shown on the Donate page. */
+  name: string;
+  /** Short badge, e.g. BSC. */
+  short: string;
+  /** Chain standard, e.g. BEP20. */
+  note: string;
+  /** Assets accepted on this network. */
+  assets: readonly string[];
+  /** Public block explorer; `{address}` is replaced at runtime. */
+  explorer: string;
+}
+
+export interface DonationGroup {
+  id: 'evm' | 'tron' | 'btc';
+  label: string;
+  hint: string;
+  address: string;
+  /** Matches the generated src/assets/donate-<id>-qr.png. */
+  qr: string;
+  networks: readonly DonationNetwork[];
+}
+
+export const DONATION_GROUPS: readonly DonationGroup[] = [
+  {
+    id: 'evm',
+    label: 'EVM-compatible chains',
+    hint: 'One address works on all of these networks. Choose the right network in your wallet before sending.',
+    address: addresses.evm,
+    qr: 'evm',
+    networks: [
+      {
+        id: 'bsc',
+        name: 'BNB Smart Chain',
+        short: 'BSC',
+        note: 'BEP20',
+        assets: ['USDT', 'BNB'],
+        explorer: 'https://bscscan.com/address/{address}',
+      },
+      {
+        id: 'eth',
+        name: 'Ethereum',
+        short: 'ETH',
+        note: 'ERC20',
+        assets: ['USDT'],
+        explorer: 'https://etherscan.io/address/{address}',
+      },
+      {
+        id: 'arbitrum',
+        name: 'Arbitrum One',
+        short: 'ARB',
+        note: 'Ethereum L2',
+        assets: ['ETH'],
+        explorer: 'https://arbiscan.io/address/{address}',
+      },
+      {
+        id: 'optimism',
+        name: 'OP Mainnet',
+        short: 'OP',
+        note: 'Ethereum L2',
+        assets: ['ETH'],
+        explorer: 'https://optimistic.etherscan.io/address/{address}',
+      },
+    ],
+  },
+  {
+    id: 'tron',
+    label: 'Tron',
+    hint: 'Send USDT or TRX on the Tron network (TRC20) only.',
+    address: addresses.tron,
+    qr: 'tron',
+    networks: [
+      {
+        id: 'trc20',
+        name: 'Tron',
+        short: 'TRON',
+        note: 'TRC20',
+        assets: ['USDT', 'TRX'],
+        explorer: 'https://tronscan.org/#/address/{address}',
+      },
+    ],
+  },
+  {
+    id: 'btc',
+    label: 'Bitcoin',
+    hint: 'Native BTC on the Bitcoin mainnet only.',
+    address: addresses.btc,
+    qr: 'btc',
+    networks: [
+      {
+        id: 'bitcoin',
+        name: 'Bitcoin',
+        short: 'BTC',
+        note: 'Mainnet',
+        assets: ['BTC'],
+        explorer: 'https://mempool.space/address/{address}',
+      },
+    ],
+  },
+];
+
+/** Replace the `{address}` placeholder in an explorer URL. */
+export function explorerUrl(template: string, address: string): string {
+  return template.replace('{address}', address);
+}
 
 export const DONATION = {
-  /** Human readable project name shown next to the address. */
   project: 'Fortify',
-  /** The network the address lives on. */
-  network: 'TRC20',
-  networkLabel: 'TRC20 (Tron)',
-  /** USDT on the Tron network. */
+  /** Primary address (BSC / BEP20) — kept for callers that want a single value. */
+  address: addresses.evm,
+  network: 'BEP20',
+  networkLabel: 'BNB Smart Chain (BEP20)',
   asset: 'USDT',
-  /** The public receiving address. */
-  address: 'TPsD3JMST4i1Nnr3bYdQxya3EhBgiZTnnW',
-  /** Optional second asset accepted on the same address. */
-  secondaryAsset: 'TRX',
-  /** Public block explorer. Opened in the user's browser, never fetched by the app. */
-  explorer: 'https://tronscan.org/#/address/TPsD3JMST4i1Nnr3bYdQxya3EhBgiZTnnW',
-  /** Suggested amounts, in the asset above. */
+  explorer: explorerUrl(DONATION_GROUPS[0].networks[0].explorer, addresses.evm),
+  /** Suggested amounts, in the primary asset. */
   presets: [5, 10, 25, 50],
+  groups: DONATION_GROUPS,
 } as const;
 
 const BASE58_ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 
 /**
- * Validates a TRON (TRC20) address: base58 + sha256 checksum, same shape as
- * a Bitcoin address. Used so the app can tell the user straight away if the
- * address was mistyped.
+ * Validates a base58check address (Tron and Bitcoin share the shape). This
+ * lets the app warn immediately if an address is mistyped.
  */
-export function isValidTronAddress(address: string): boolean {
+function isValidBase58Check(address: string, prefixes: readonly string[], length: number): boolean {
   const trimmed = address.trim();
-  if (!/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(trimmed)) return false;
+  if (trimmed.length !== length) return false;
+  if (!prefixes.some((prefix) => trimmed.startsWith(prefix))) return false;
 
   let decoded = 0n;
   for (const char of trimmed) {
@@ -46,12 +151,28 @@ export function isValidTronAddress(address: string): boolean {
     bytes.unshift(Number(decoded & 0xffn));
     decoded >>= 8n;
   }
-  for (let i = 0; i < 24 - bytes.length; i += 1) bytes.unshift(0);
+  // A leading '1' in base58 represents a leading zero byte in the decoded value.
+  for (let i = 0; i < trimmed.length && trimmed[i] === '1'; i += 1) bytes.unshift(0);
 
   const payload = Uint8Array.from(bytes.slice(0, 21));
   const checksum = bytes.slice(21, 25);
   const first = sha256(sha256(payload)).slice(0, 4);
   return first.every((byte, index) => byte === checksum[index]);
+}
+
+export function isValidTronAddress(address: string): boolean {
+  if (!/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(address.trim())) return false;
+  return isValidBase58Check(address, ['T'], 34);
+}
+
+export function isValidBtcAddress(address: string): boolean {
+  if (!/^[13][1-9A-HJ-NP-Za-km-z]{25,34}$/.test(address.trim())) return false;
+  return isValidBase58Check(address, ['1', '3'], address.trim().length);
+}
+
+/** EVM addresses are a 0x prefix plus 20 bytes of hex. */
+export function isValidEvmAddress(address: string): boolean {
+  return /^0x[a-fA-F0-9]{40}$/.test(address.trim());
 }
 
 /** Minimal sha256 (used only for address validation, never for encryption). */
@@ -114,8 +235,8 @@ function sha256(input: Uint8Array): Uint8Array {
   }
 
   const out = new Uint8Array(32);
-  new DataView(out.buffer).setUint32(0, H[0], false);
-  for (let i = 0; i < 8; i += 1) new DataView(out.buffer).setUint32(i * 4, H[i], false);
+  const outView = new DataView(out.buffer);
+  for (let i = 0; i < 8; i += 1) outView.setUint32(i * 4, H[i], false);
   return out;
 }
 

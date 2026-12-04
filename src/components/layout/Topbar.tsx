@@ -2,6 +2,7 @@ import { Lock } from 'lucide-react';
 import { useAppStore, type Route } from '../../store/app.store';
 import { Badge } from '../ui/misc';
 import { ThemeSwitcher } from './ThemeSwitcher';
+import { ShortcutsHelp } from './ShortcutsHelp';
 import { useProfile, useSettings } from '../../hooks/queries';
 
 const TITLES: Record<Route, { title: string; subtitle: string }> = {
@@ -11,6 +12,7 @@ const TITLES: Record<Route, { title: string; subtitle: string }> = {
   learn: { title: 'Learn', subtitle: 'Short, honest science. No hype.' },
   stats: { title: 'Stats', subtitle: 'Your data, your patterns.' },
   settings: { title: 'Settings', subtitle: 'Privacy, reminders and control.' },
+  donate: { title: 'Support Fortify', subtitle: 'Ways to keep it free and private.' },
 };
 
 export function Topbar() {
@@ -39,6 +41,7 @@ export function Topbar() {
 
       <div className="flex shrink-0 items-center gap-2">
         <ThemeSwitcher />
+        <ShortcutsHelp />
         {profile?.hasPin ? (
           <button
             type="button"

@@ -1,20 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import {
-  AlertTriangle,
-  BadgeCheck,
-  Bell,
-  Download,
-  HardDrive,
-  KeyRound,
-  Palette,
-  Rocket,
-  Save,
-  Share2,
-  Shield,
-  Trash2,
-  UserRound,
-} from 'lucide-react';
+import { AlertTriangle, BadgeCheck, Bell, Download, HardDrive, Heart, KeyRound, Palette, Rocket, Save, Share2, Shield, Trash2, UserRound } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Field, Input, Label, Textarea } from '../components/ui/inputs';
@@ -30,7 +16,6 @@ import {
 } from '../components/ui/overlays';
 import { Disclaimer, ErrorState, LoadingState } from '../components/common/states';
 import { ThemePicker } from '../components/layout/ThemePicker';
-import { SupportPanel } from '../features/support/SupportPanel';
 import { queryKeys, useProfile, useSettings, useUpdateSettings } from '../hooks/queries';
 import { useAppStore } from '../store/app.store';
 import { toast } from '../store/app.store';
@@ -43,6 +28,7 @@ export function SettingsPage() {
   const updateSettings = useUpdateSettings();
   const mode = useAppStore((state) => state.mode);
   const setMode = useAppStore((state) => state.setMode);
+  const setRoute = useAppStore((state) => state.setRoute);
 
   const [whyNote, setWhyNote] = useState(profile?.whyNote ?? '');
   const [pin, setPin] = useState('');
@@ -439,7 +425,25 @@ export function SettingsPage() {
         </Card>
       </div>
 
-      <SupportPanel />
+      <Card className="gradient-surface">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Heart className="h-5 w-5 text-primary" />
+            Support Fortify
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-center justify-between gap-4">
+          <p className="max-w-xl text-sm text-muted-foreground">
+            Free, no ads, no accounts, no tracking. If it helped you, there is a dedicated page with
+            addresses and QR codes for USDT (BSC, Ethereum, TRC20), BNB, BTC, ETH on Arbitrum and
+            Optimism, and TRX.
+          </p>
+          <Button variant="secondary" onClick={() => setRoute('donate')}>
+            <Heart className="h-4 w-4" />
+            Open donation page
+          </Button>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

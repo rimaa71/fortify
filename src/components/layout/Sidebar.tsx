@@ -4,7 +4,6 @@ import logo from '../../assets/fortify-logo.png';
 import { useAppStore, type Route } from '../../store/app.store';
 import { cn } from '../../lib/utils';
 import { useGamification } from '../../hooks/queries';
-import { DONATION } from '@shared/donate';
 
 const NAV: { route: Route; label: string; icon: typeof Home }[] = [
   { route: 'home', label: 'Home', icon: Home },
@@ -93,7 +92,7 @@ export function Sidebar() {
 
         <button
           type="button"
-          onClick={() => setRoute('settings')}
+          onClick={() => setRoute('donate')}
           className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
           <span className="flex h-6 w-6 items-center justify-center rounded-md border border-border/70">
@@ -103,7 +102,7 @@ export function Sidebar() {
           </span>
           <span className="min-w-0">
             <span className="block font-medium text-foreground">Support Fortify</span>
-            <span className="block truncate">Donate {DONATION.asset} ({DONATION.network})</span>
+            <span className="block truncate">Donate or support the project</span>
           </span>
         </button>
       </div>
