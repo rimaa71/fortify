@@ -1,4 +1,5 @@
 import type { EducationModule } from './types';
+import { extraAdultModules, extraSharedModules, extraTeenModules } from './education.extra';
 
 const adultModules: EducationModule[] = [
   {
@@ -550,6 +551,7 @@ const adultModules: EducationModule[] = [
       },
     ],
   },
+  ...extraAdultModules,
 ];
 
 const teenModules: EducationModule[] = [
@@ -733,6 +735,8 @@ const teenModules: EducationModule[] = [
       },
     ],
   },
+  ...extraTeenModules,
+  ...extraSharedModules,
 ];
 
 export const EDUCATION_MODULES: EducationModule[] = [...adultModules, ...teenModules];

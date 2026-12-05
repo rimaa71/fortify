@@ -152,6 +152,8 @@ export interface EducationModule {
   summary: string;
   minutes: number;
   audience: 'teen' | 'adult' | 'both';
+  /** Used by the Learn page filters. Defaults to 'core' for original lessons. */
+  category?: 'core' | 'science' | 'practice' | 'mindset' | 'safety' | 'teen';
   xp: number;
   sections: EducationSection[];
   quiz: QuizQuestion[];

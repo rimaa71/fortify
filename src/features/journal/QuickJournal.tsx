@@ -15,15 +15,19 @@ export function QuickJournal() {
 
   const save = async (): Promise<void> => {
     if (!canSave) return;
-    await create.mutateAsync({
-      ts: Date.now(),
-      mood,
-      tags: ['quick-check-in'],
-      body: body.trim(),
-    });
-    setBody('');
-    setMood(null);
-    toast.success('Saved to your journal', 'One line is enough. Only you can read it.');
+    try {
+      await create.mutateAsync({
+        ts: Date.now(),
+        mood,
+        tags: ['quick-check-in'],
+        body: body.trim(),
+      });
+      setBody('');
+      setMood(null);
+      toast.success('Saved to your journal', 'One line is enough. Only you can read it.');
+    } catch {
+      toast.warning('Could not save the entry', 'Please try again in a moment.');
+    }
   };
 
   return (
